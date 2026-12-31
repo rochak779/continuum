@@ -16,6 +16,7 @@
 // this runs on Google's free tier — needs GOOGLE_GENERATIVE_AI_API_KEY.
 
 import { google } from "@ai-sdk/google";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { generateText, Output } from "ai";
 import { z } from "zod";
 
@@ -56,17 +57,17 @@ export function isExtractableContentType(contentType: string | null | undefined)
   return Boolean(contentType && EXTRACTABLE_CONTENT_TYPES.has(contentType));
 }
 
-export async function extractDocumentFields(input: {
-  storagePath: string;
-  contentType: string;
-}): Promise<ExtractedDocumentFields> {
+/** `db` must be the signed-in caller's client: storage policies are what stop them reading other people's files. */
+export async function extractDocumentFields(
+  db: Pick<SupabaseClient, "storage">,
+  input: { storagePath: string; contentType: string },
+): Promise<ExtractedDocumentFields> {
   if (!isExtractableContentType(input.contentType)) return NULL_RESULT;
 
   try {
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { normalizeExtractedDate } = await import("./normalize-extraction");
 
-    const { data, error } = await supabaseAdmin.storage.from(BUCKET).download(input.storagePath);
+    const { data, error } = await db.storage.from(BUCKET).download(input.storagePath);
     if (error || !data) {
       console.error("[document-extraction] Failed to download document:", error);
       return NULL_RESULT;
