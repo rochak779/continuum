@@ -34,14 +34,12 @@ const RESOLUTION_OPTIONS: Array<{ value: ResolutionType; label: string; descript
 interface AlertResolutionPanelProps {
   alertId: string;
   status: "open" | "investigating" | "resolved";
-  actorId: string;
   onResolved: () => void;
 }
 
 export function AlertResolutionPanel({
   alertId,
   status,
-  actorId,
   onResolved,
 }: AlertResolutionPanelProps) {
   const [resolutionType, setResolutionType] = useState<ResolutionType>("verified_accepted");
@@ -73,7 +71,6 @@ export function AlertResolutionPanel({
           alertId,
           resolutionType,
           reason: reason.trim(),
-          actorId,
           ownerId:
             resolutionType === "risk_accepted" && ownerId.trim() ? ownerId.trim() : undefined,
           expiresAt:
